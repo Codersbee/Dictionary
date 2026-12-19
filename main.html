@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python dictionary game</title>
+<meta name="claude:search" content="A tap-to-play quiz game on Python dictionaries for class 11 computer science. Five levels cover creating a dictionary, looking up values by key, valid keys, looping over a dictionary, and keys() and values(), using four short textbook-style programs. Players pick outputs, fill blanks in code and put lines in order, then earn stars. Also called a Python dict practice game or coding quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Plan: a brass key opens a locker. Ink-blue page, brass accent, dark code cards. One column, phone first. */
+:root{--bg:#f2f4fa;--card:#fff;--ink:#16203a;--muted:#55617c;--line:#d3d9e8;--accent:#a65f00;--brass:#ffb020;--good:#17804a;--bad:#c2362d;--goodbg:#e2f5ea;--badbg:#fde8e6;--code:#101830;--codeink:#e9edf9;
+--display:"Bricolage Grotesque","Trebuchet MS",sans-serif;--body:"Figtree",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0d1322;--card:#172039;--ink:#eef1fa;--muted:#9ea9c4;--line:#2c3759;--accent:#ffb020;--good:#52d491;--bad:#ff8378;--goodbg:#12342a;--badbg:#3d1c1f;--code:#070c1a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0d1322;--card:#172039;--ink:#eef1fa;--muted:#9ea9c4;--line:#2c3759;--accent:#ffb020;--good:#52d491;--bad:#ff8378;--goodbg:#12342a;--badbg:#3d1c1f;--code:#070c1a}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--body)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-view="home">
+
+<style>
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 48px}
+.hero{padding:8px 0 20px}
+.hero .brace{font:700 15px/1 var(--mono);color:var(--accent);letter-spacing:.02em}
+.hero h1{font:800 clamp(38px,11vw,56px)/.95 var(--display);margin:10px 0 10px;letter-spacing:-.02em;text-wrap:balance}
+.hero h1 span{color:var(--accent)}
+.hero p{margin:0;color:var(--muted);max-width:42ch}
+body[data-view="play"] .hero,body[data-view="done"] .hero{display:none}
+</style>
+<div class="wrap">
+<header class="hero">
+  <div class="brace">{ key : value }</div>
+  <h1>Dictionary <span>game</span></h1>
+  <p>Five levels from Chapter 13. Tap the answers, fill the blanks, fix the programs. Earn up to 15 stars.</p>
+</header>
+
+<style>
+.total{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:14px;font-weight:600}
+.total b{font:700 15px var(--mono);color:var(--accent)}
+.levels{display:flex;flex-direction:column;gap:10px;list-style:none;margin:0;padding:0}
+.lvl{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.lvl:active{transform:translateY(1px)}
+.lvl .num{font:800 26px/1 var(--display);color:var(--accent)}
+.lvl .name{font:700 17px/1.2 var(--body)}
+.lvl .sub{font-size:13.5px;color:var(--muted);margin-top:2px}
+.stars{font-size:18px;letter-spacing:2px;color:var(--brass);white-space:nowrap}
+.stars i{font-style:normal;color:var(--line)}
+
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.back{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;min-height:40px;font-weight:600}
+.where{font:700 13px var(--mono);color:var(--muted)}
+.dots{display:flex;gap:5px;margin-bottom:18px}
+.dots span{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.dots .ok{background:var(--good)}.dots .no{background:var(--bad)}.dots .now{background:var(--brass)}
+.tag{font:700 12.5px var(--mono);color:var(--accent);margin-bottom:6px}
+.prompt{font:800 22px/1.2 var(--display);margin:0 0 14px;text-wrap:balance}
+.code{background:var(--code);color:var(--codeink);font:400 13.5px/1.75 var(--mono);padding:14px;border-radius:12px;overflow-x:auto;margin:0 0 14px;white-space:pre;tab-size:4}
+.code code{font:inherit}
+.blank{display:inline-block;font:700 13.5px/1.2 var(--mono);min-width:46px;padding:4px 8px;border-radius:7px;border:2px dashed var(--brass);background:transparent;color:var(--brass);text-align:center;vertical-align:baseline}
+button.blank:not(.empty){border-style:solid;background:var(--brass);color:#1a1300}
+.blank.ok{border:2px solid #52d491;color:#52d491}.blank.no{border:2px solid #ff8378;color:#ff8378}
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{width:100%;text-align:left;padding:13px 14px;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);font-weight:600;overflow-wrap:anywhere}
+.opt.mono{font:400 13.5px/1.5 var(--mono)}
+.opt.right{border-color:var(--good);background:var(--goodbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt:disabled{cursor:default;opacity:1;color:var(--ink)}
+.hint{font-size:13.5px;color:var(--muted);margin:0 0 8px}
+.bank{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{font:700 14px var(--mono);padding:10px 14px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card)}
+.chip:disabled{opacity:.3;cursor:default}
+.slot{border:1.5px dashed var(--line);border-radius:12px;padding:8px;min-height:60px;display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.slot:empty::before{content:"Tap the lines below in the right order";color:var(--muted);font-size:13.5px;padding:10px 6px}
+.line{display:block;width:100%;text-align:left;font:400 13px/1.5 var(--mono);padding:10px 12px;min-height:44px;border-radius:9px;border:1.5px solid var(--line);background:var(--card);white-space:pre;overflow-x:auto}
+.slot .line{background:var(--code);color:var(--codeink);border-color:var(--code)}
+.pool{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.go{width:100%;padding:14px;min-height:50px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font:700 16px var(--body)}
+.go:disabled{opacity:.35;cursor:default}
+.go.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.fb{margin-top:16px;padding:14px;border-radius:12px;border-left:5px solid var(--good);background:var(--goodbg)}
+.fb.no{border-left-color:var(--bad);background:var(--badbg)}
+.fb h3{font:800 18px/1.2 var(--display);margin:0 0 4px}
+.fb p{margin:0 0 12px}
+.fb code,.task code{font:700 13.5px var(--mono)}
+
+.done{text-align:center;padding-top:20px}
+.done .big{font-size:44px;letter-spacing:6px;color:var(--brass)}
+.done .big i{font-style:normal;color:var(--line)}
+.done h2{font:800 30px/1.1 var(--display);margin:10px 0 4px}
+.done .sc{color:var(--muted);margin:0 0 18px}
+.task{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:14px;margin-bottom:16px}
+.task .tag{margin-bottom:4px}
+.task p{margin:0}
+.btns{display:flex;flex-direction:column;gap:9px}
+</style>
+<main id="app" aria-live="polite"></main>
+</div>
+
+<script>
+const YN=["Yes, it is a valid key","No, Python gives an error"];
+const MARKS='d = {1: 67.5, 2: 45.6, 3: 78.4, 4: 70.5}';
+const LEVELS=[
+{id:"make",name:"Make a dictionary",sub:"Program 13.1: roll numbers and marks",
+ task:'Write a program that reads the names and ages of 5 friends and makes a dictionary with name as key and age as value. Then print it.',
+ qs:[
+ {type:"mcq",mono:true,prompt:"Which line makes a dictionary correctly?",
+  opts:['t = {"Dimple": "Computer Science"}','t = ["Dimple": "Computer Science"]','t = {"Dimple", "Computer Science"}','t = ("Dimple" = "Computer Science")'],ans:0,
+  why:'A dictionary uses curly brackets, and a colon joins each key to its value.'},
+ {type:"mcq",prompt:'In this pair, what is "Karen"?',code:'{"Karen": "Sociology"}',
+  opts:["The key","The value","The index","The dictionary name"],ans:0,
+  why:'The part before the colon is the key. The part after it ("Sociology") is the value.'},
+ {type:"mcq",prompt:"What does this line make?",code:'dict1 = {}',
+  opts:["An empty dictionary","An empty list","An error","A dictionary with one key"],ans:0,
+  why:'Curly brackets with nothing inside give an empty dictionary. You can add pairs later.'},
+ {type:"fill",prompt:"Program 13.1 reads data for four students. Fill the three blanks.",
+  code:'rno = []\nmks = []\nfor a in range({{0}}):\n    r, m = eval(input("Roll No., Marks :"))\n    rno.{{1}}(r)\n    mks.append(m)\nd = {rno[0] {{2}} mks[0],\n     rno[1]:mks[1],\n     rno[2]:mks[2],\n     rno[3]:mks[3]}\nprint(d)',
+  bank:["=","append","3","4",":","add"],ans:["4","append",":"],
+  why:'range(4) runs the loop four times. append() adds each roll number to the list. A colon joins key and value.'},
+ {type:"mcq",mono:true,prompt:"You type 1,67.5 then 2,45.6 then 3,78.4 then 4,70.5. What does print(d) show?",
+  opts:['{1: 67.5, 2: 45.6, 3: 78.4, 4: 70.5}','[1, 67.5, 2, 45.6, 3, 78.4, 4, 70.5]','{67.5: 1, 45.6: 2, 78.4: 3, 70.5: 4}','{rno: mks}'],ans:0,
+  why:'Roll numbers come from rno, so they are the keys. Marks come from mks, so they are the values.'}
+ ]},
+{id:"look",name:"Look it up",sub:"Program 13.2: has roll number 2 scored above 75?",
+ task:'Change Program 13.2 so it asks the user for a roll number and tells whether that student scored more than 75.',
+ qs:[
+ {type:"mcq",prompt:"What does Python return?",code:'teachers = {"Dimple": "Computer Science",\n            "Karen": "Sociology",\n            "Harpreet": "Mathematics"}\nteachers["Karen"]',
+  opts:["Sociology","Karen","1","Mathematics"],ans:0,
+  why:'You give the key in square brackets and Python gives back its value. This is called a lookup.'},
+ {type:"fill",prompt:"Complete the line so it prints: Karen teaches Sociology",
+  code:'print("Karen teaches", teachers[{{0}}])',
+  bank:['Karen','"Karen"','1','"Sociology"'],ans:['"Karen"'],
+  why:'The key is a string, so it needs quotes. Without quotes Python looks for a variable named Karen.'},
+ {type:"mcq",prompt:"What happens here?",code:'BirdCount = {"Finch": 10, "Myna": 13,\n             "Parakeet": 16}\nBirdCount[1]',
+  opts:["KeyError","13","Myna","10"],ans:0,
+  why:'A dictionary has no positions. Python looks for a key named 1, does not find it, and gives KeyError.'},
+ {type:"mcq",mono:true,prompt:"Program 13.2. What is the output?",
+  code:MARKS+'\nif d[2] > 75 :\n    print("Roll number 2 scored", d[2], "(> 75)")\nelse:\n    print("Roll number 2 scored", d[2], "(< 75)")',
+  opts:['Roll number 2 scored 45.6 (< 75)','Roll number 2 scored 45.6 (> 75)','Roll number 2 scored 78.4 (> 75)','KeyError: 2'],ans:0,
+  why:'d[2] is 45.6. That is not more than 75, so the else part runs.'},
+ {type:"mcq",prompt:"Which roll number makes this condition True?",code:MARKS+'\nif d[?] > 75 :',
+  opts:["3","1","2","4"],ans:0,
+  why:'Only d[3] is 78.4, which is more than 75. The others are 67.5, 45.6 and 70.5.'},
+ {type:"mcq",prompt:"What does this give?",code:MARKS+'\nd[13]',
+  opts:["KeyError: 13","None","0","IndexError"],ans:0,
+  why:'There is no key 13. Check that a key exists before you use it, or Python stops with KeyError.'}
+ ]},
+{id:"keys",name:"Key or not a key?",sub:"Keys must be immutable types",
+ task:'Make a dictionary with three different key types: one number, one string and one tuple. Print the value of each key.',
+ qs:[
+ {type:"mcq",prompt:"Can this be a key?",code:'d = {"January": 31}',opts:YN,ans:0,
+  why:'A string cannot be changed, so it is immutable. Strings are the most common keys.'},
+ {type:"mcq",prompt:"Can this be a key?",code:'d = {5: "number"}',opts:YN,ans:0,
+  why:'Numbers are immutable, so they work as keys.'},
+ {type:"mcq",prompt:"Can this be a key?",code:'d = {[2, 3]: "abc"}',opts:YN,ans:1,
+  why:'A list can change, so it is mutable. Python refuses it as a key.'},
+ {type:"mcq",prompt:"Can this be a key?",code:'d = {(1, 2): "tuple"}',opts:YN,ans:0,
+  why:'A tuple with only immutable items inside is allowed as a key.'},
+ {type:"mcq",prompt:"Can this be a key?",code:'d = {([1, 2], 3): "mixed"}',opts:YN,ans:1,
+  why:'This tuple has a list inside it. A tuple works as a key only when everything inside it is immutable.'},
+ {type:"mcq",mono:true,prompt:"Which error does Python show for a list used as a key?",code:'dict3 = {[2, 3]: "abc"}',
+  opts:["TypeError: unhashable type","KeyError","SyntaxError","IndexError"],ans:0,
+  why:'The message says unhashable type: list. It means a mutable type was used as a key.'},
+ {type:"mcq",prompt:"Two birds have the same count. Is this dictionary fine?",code:'BirdCount = {"Hornbill": 15, "Peacock": 15}',
+  opts:["Yes, values can repeat","No, values must be unique","No, 15 must be a string","No, it needs a tuple"],ans:0,
+  why:'Values can repeat as many times as you like. Only keys must be unique.'},
+ {type:"mcq",prompt:"These two lines use a tuple key. Do they give the same value?",code:'dict1[(4, 5)]\ndict1[4, 5]',
+  opts:["Yes, both are the same key","No, the second is an error","No, the second gives key 4 only","No, the second gives two values"],ans:0,
+  why:'A tuple key can be written with or without the round brackets inside the square brackets.'}
+ ]},
+{id:"loop",name:"Walk through it",sub:"Program 13.3: the phone dictionary",
+ task:'Make a phone dictionary of your own friends and print each name and number on a separate line using a for loop.',
+ qs:[
+ {type:"mcq",prompt:"In this loop, what does the variable key hold each time?",code:'for key in d1 :\n    print(key)',
+  opts:["One key of d1","One value of d1","An index number like 0, 1, 2","One full key:value pair"],ans:0,
+  why:'A for loop on a dictionary hands you its keys, one at a time.'},
+ {type:"mcq",mono:true,prompt:"Inside the loop, which expression gives the value for that key?",
+  opts:["d1[key]","key[d1]","d1(key)","d1.key"],ans:0,
+  why:'Dictionary name first, then the key in square brackets.'},
+ {type:"fill",prompt:"Program 13.3. Fill the blanks to print every friend with their number.",
+  code:'PhoneDict = {"Madhav": 1234567,\n             "Steven": 7654321,\n             "Rabiya": 4563217}\nfor name in {{0}} :\n    print(name, ":", {{1}}[{{2}}])',
+  bank:["name","PhoneDict","key","PhoneDict","number"],ans:["PhoneDict","PhoneDict","name"],
+  why:'The loop runs over PhoneDict, and name holds each key. PhoneDict[name] fetches the phone number.'},
+ {type:"mcq",prompt:"How many lines does this print?",code:'d1 = {5: "number",\n      "a": "string",\n      (1, 2): "tuple"}\nfor key in d1 :\n    print(key, ":", d1[key])',
+  opts:["3","6","1","2"],ans:0,
+  why:'There are three keys, so the loop runs three times and prints one line each time.'},
+ {type:"order",prompt:"Put the program in the right order.",
+  lines:['d1 = {5: "number", "a": "string"}','for key in d1 :','    print(key, ":", d1[key])','print("Done")'],show:[2,0,3,1],
+  why:'First make the dictionary, then start the loop, then the indented print inside the loop. The last print runs once after the loop.'},
+ {type:"mcq",prompt:"In the book, Rabiya is printed first even though Madhav was typed first. What reason does the book give?",
+  opts:["Dictionaries are unordered","The loop sorts names by length","Rabiya has the smallest number","print() shuffles its output"],ans:0,
+  why:'The book treats a dictionary as an unordered set, so the printed order may differ from the typed order. Write this in the exam.'}
+ ]},
+{id:"kv",name:"All keys, all values",sub:"Program 13.4: has anyone scored 89.9?",
+ task:'Using the marks dictionary, write a program that asks for a mark and tells whether any student has scored exactly that.',
+ qs:[
+ {type:"mcq",prompt:"What does d.keys() give?",code:'d = {"Vowel1": "a", "Vowel2": "e"}\nd.keys()',
+  opts:["All the keys: Vowel1, Vowel2","All the values: a, e","The number of keys","Only the first key"],ans:0,
+  why:'keys() returns every key of the dictionary in one go, as a sequence.'},
+ {type:"fill",prompt:"Fill the blank so the result is ['a', 'e'].",
+  code:'d = {"Vowel1": "a", "Vowel2": "e"}\nlist(d.{{0}}())',
+  bank:["keys","values","index","pairs"],ans:["values"],
+  why:'values() returns all the values. Wrapping it in list() turns that sequence into a list.'},
+ {type:"mcq",mono:true,prompt:"Program 13.4. What is the output?",
+  code:'M = {1: 67.5, 2: 45.6, 3: 78.4, 4: 70.5}\nif 89.9 in M.values() :\n    print("Yes, someone has scored 89.9")\nelse:\n    print("No one has scored 89.9")',
+  opts:["No one has scored 89.9","Yes, someone has scored 89.9","KeyError: 89.9","Nothing is printed"],ans:0,
+  why:'The values are 67.5, 45.6, 78.4 and 70.5. 89.9 is not among them, so the else part runs.'},
+ {type:"mcq",prompt:"True or False?",code:'M = {1: 67.5, 2: 45.6, 3: 78.4, 4: 70.5}\n78.4 in M.values()',
+  opts:["True","False"],ans:0,
+  why:'78.4 is the marks of roll number 3, so it is one of the values.'},
+ {type:"mcq",prompt:"True or False?",code:'M = {1: 67.5, 2: 45.6, 3: 78.4, 4: 70.5}\n67.5 in M.keys()',
+  opts:["False","True"],ans:0,
+  why:'67.5 is a value. The keys are only 1, 2, 3 and 4.'},
+ {type:"mcq",prompt:"Which statement about dictionaries is correct?",
+  opts:["They are mutable","They are sequences like lists","Items have index 0, 1, 2","A list can be a key"],ans:0,
+  why:'Being mutable is the one thing dictionaries share with lists. They are not sequences and have no index.'}
+ ]}
+];
+
+let s={view:"home",lvl:0,qi:0,res:[],done:false,pick:null,fill:[],order:[],best:{}};
+const app=document.getElementById("app");
+const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const starsFor=(r,n)=>{const p=r/n;return p>=.85?3:p>=.6?2:r>0?1:0};
+const starHTML=n=>"★".repeat(n)+"<i>"+"★".repeat(3-n)+"</i>";
+function loadBest(){try{const b=JSON.parse(localStorage.getItem("dictgame.best")||"{}");for(const k in b)s.best[k]=Math.max(s.best[k]||0,b[k])}catch(e){}}
+function saveBest(){try{localStorage.setItem("dictgame.best",JSON.stringify(s.best))}catch(e){}}
+
+function home(){
+  const tot=LEVELS.reduce((a,L)=>a+(s.best[L.id]||0),0);
+  return '<div class="total"><span>Your stars</span><b>'+tot+' / 15</b></div><ol class="levels">'+
+  LEVELS.map((L,i)=>'<li><button class="lvl" data-act="start" data-i="'+i+'"><span class="num">'+(i+1)+'</span><span><span class="name">'+esc(L.name)+'</span><br><span class="sub">'+esc(L.sub)+' · '+L.qs.length+' questions</span></span><span class="stars" aria-label="'+(s.best[L.id]||0)+' of 3 stars">'+starHTML(s.best[L.id]||0)+'</span></button></li>').join("")+'</ol>';
+}
+function codeHTML(q){
+  if(!q.code)return"";
+  let h=esc(q.code);
+  if(q.type==="fill")h=h.replace(/\{\{(\d)\}\}/g,(m,n)=>{n=+n;const v=s.fill[n];
+    if(s.done){const ok=v!=null&&q.bank[v]===q.ans[n];return '<span class="blank '+(ok?"ok":"no")+'">'+esc(q.ans[n])+'</span>'}
+    return '<button class="blank'+(v==null?" empty":"")+'" data-act="unfill" data-i="'+n+'" aria-label="Blank '+(n+1)+'">'+(v==null?"?":esc(q.bank[v]))+'</button>'});
+  return '<pre class="code"><code>'+h+'</code></pre>';
+}
+function play(){
+  const L=LEVELS[s.lvl],q=L.qs[s.qi];let h='<div class="bar"><button class="back" data-act="home">‹ Levels</button><span class="where">Level '+(s.lvl+1)+' · '+(s.qi+1)+'/'+L.qs.length+'</span></div><div class="dots">'+
+    L.qs.map((x,i)=>'<span class="'+(i<s.res.length?(s.res[i]?"ok":"no"):i===s.qi?"now":"")+'"></span>').join("")+'</div>'+
+    '<div class="tag">'+esc(L.sub)+'</div><h2 class="prompt">'+esc(q.prompt)+'</h2>';
+  if(q.type==="mcq"){
+    h+=codeHTML(q)+'<div class="opts">'+q.opts.map((o,i)=>{let c="opt"+(q.mono?" mono":"");if(s.done){if(i===q.ans)c+=" right";else if(i===s.pick)c+=" wrong"}
+      return '<button class="'+c+'" data-act="pick" data-i="'+i+'"'+(s.done?" disabled":"")+'>'+esc(o)+'</button>'}).join("")+'</div>';
+  }else if(q.type==="fill"){
+    h+='<p class="hint">Tap a word to drop it in the next blank. Tap a blank to empty it.</p>'+codeHTML(q);
+    if(!s.done){h+='<div class="bank">'+q.bank.map((b,i)=>'<button class="chip" data-act="fill" data-i="'+i+'"'+(s.fill.includes(i)?" disabled":"")+'>'+esc(b)+'</button>').join("")+'</div>'+
+      '<button class="go" data-act="check"'+(q.ans.every((a,i)=>s.fill[i]!=null)?"":" disabled")+'>Check</button>'}
+  }else{
+    if(s.done){h+='<pre class="code"><code>'+esc(q.lines.join("\n"))+'</code></pre>'}
+    else{h+='<div class="slot">'+s.order.map(i=>'<button class="line" data-act="unorder" data-i="'+i+'">'+esc(q.lines[i])+'</button>').join("")+'</div><div class="pool">'+
+      q.show.filter(i=>!s.order.includes(i)).map(i=>'<button class="line" data-act="order" data-i="'+i+'">'+esc(q.lines[i])+'</button>').join("")+'</div>'+
+      '<button class="go" data-act="check"'+(s.order.length===q.lines.length?"":" disabled")+'>Check</button>'}
+  }
+  if(s.done){const ok=s.res[s.qi],last=s.qi===L.qs.length-1;
+    h+='<div class="fb'+(ok?"":" no")+'" id="fb"><h3>'+(ok?"Correct":"Not this time")+'</h3><p>'+esc(q.why)+'</p><button class="go" data-act="next">'+(last?"See my stars":"Next question")+'</button></div>'}
+  return h;
+}
+function done(){
+  const L=LEVELS[s.lvl],r=s.res.filter(Boolean).length,n=L.qs.length,st=starsFor(r,n);
+  return '<div class="done"><div class="big" aria-label="'+st+' of 3 stars">'+starHTML(st)+'</div><h2>'+(st===3?"Level cleared":st===2?"Good work":"Try once more")+'</h2><p class="sc">'+r+' of '+n+' correct in '+esc(L.name)+'</p>'+
+    '<div class="task"><div class="tag">Now you create</div><p>'+esc(L.task)+'</p></div><div class="btns">'+
+    (s.lvl<LEVELS.length-1?'<button class="go" data-act="start" data-i="'+(s.lvl+1)+'">Play level '+(s.lvl+2)+'</button>':"")+
+    '<button class="go alt" data-act="start" data-i="'+s.lvl+'">Play this level again</button><button class="go alt" data-act="home">All levels</button></div></div>';
+}
+function render(scroll){
+  document.body.dataset.view=s.view;
+  app.innerHTML=s.view==="home"?home():s.view==="play"?play():done();
+  if(scroll==="fb"){const f=document.getElementById("fb");if(f)f.scrollIntoView({block:"nearest",behavior:"smooth"})}
+  else if(scroll==="top")window.scrollTo(0,0);
+}
+function finish(ok){s.res[s.qi]=ok;s.done=true;render("fb")}
+app.addEventListener("click",e=>{
+  const b=e.target.closest("[data-act]");if(!b||b.disabled)return;
+  const a=b.dataset.act,i=+b.dataset.i,L=LEVELS[s.lvl],q=L&&L.qs[s.qi];
+  if(a==="home"){s.view="home";render("top")}
+  else if(a==="start"){Object.assign(s,{view:"play",lvl:i,qi:0,res:[],done:false,pick:null,fill:[],order:[]});render("top")}
+  else if(a==="pick"&&!s.done){s.pick=i;finish(i===q.ans)}
+  else if(a==="fill"){const k=q.ans.findIndex((x,j)=>s.fill[j]==null);if(k>-1){s.fill[k]=i;render()}}
+  else if(a==="unfill"){s.fill[i]=null;render()}
+  else if(a==="order"){s.order.push(i);render()}
+  else if(a==="unorder"){s.order=s.order.filter(x=>x!==i);render()}
+  else if(a==="check"){finish(q.type==="fill"?q.ans.every((x,j)=>q.bank[s.fill[j]]===x):s.order.every((x,j)=>x===j))}
+  else if(a==="next"){
+    if(s.qi<L.qs.length-1){Object.assign(s,{qi:s.qi+1,done:false,pick:null,fill:[],order:[]})}
+    else{s.view="done";const st=starsFor(s.res.filter(Boolean).length,L.qs.length);s.best[L.id]=Math.max(s.best[L.id]||0,st);saveBest()}
+    render("top")}
+});
+function start(d){if(d&&d.view&&LEVELS[d.lvl])Object.assign(s,d);loadBest();render()}
+window.claude?.hot?.snapshot(()=>s);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>
